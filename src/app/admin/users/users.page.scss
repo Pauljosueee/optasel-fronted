@@ -1,0 +1,107 @@
+.avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--ion-color-primary);
+  color: white;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.ml-5 {
+  margin-left: 5px;
+}
+
+ion-badge {
+  margin-top: 5px;
+}
+
+// Estilos para los botones de acción
+.action-buttons {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  
+  ion-button {
+    margin: 0;
+    width: 36px;
+    height: 36px;
+    
+    ion-icon {
+      font-size: 18px;
+    }
+  }
+}
+
+.help-text {
+  margin-top: 20px;
+  background-color: var(--ion-color-light);
+  border-radius: 10px;
+  padding: 15px;
+  font-size: 0.9em;
+  
+  ion-icon {
+    color: var(--ion-color-primary);
+    vertical-align: middle;
+    margin-right: 5px;
+  }
+  
+  ul {
+    padding-left: 25px;
+    margin-top: 5px;
+  }
+  
+  li {
+    margin-bottom: 5px;
+  }
+}
+
+// Estilos para los botones de agregar usuarios
+.add-buttons-container {
+  margin: 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  
+  ion-button {
+    margin: 0;
+    height: 50px;
+    font-weight: 500;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    
+    &[color="tertiary"] {
+      --background: var(--ion-color-tertiary);
+    }
+    
+    &[color="primary"] {
+      --background: var(--ion-color-primary);
+    }
+    
+    ion-icon {
+      font-size: 20px;
+      margin-right: 8px;
+    }
+  }
+}
+
+// Estilos para el modal de agregar usuario
+.add-user-alert {
+  .alert-wrapper {
+    max-width: 400px;
+  }
+  
+  .alert-input-group {
+    padding-top: 8px;
+  }
+  
+  .alert-input {
+    margin: 10px 0;
+    border: 1px solid var(--ion-color-medium-shade);
+    border-radius: 4px;
+    padding: 10px;
+    background: var(--ion-color-light);
+  }
+}

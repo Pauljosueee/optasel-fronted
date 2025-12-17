@@ -1,0 +1,121 @@
+.profile-container {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 100%;
+}
+
+.profile-card {
+  width: 100%;
+  max-width: 500px;
+  margin-top: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.avatar-container {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.user-avatar {
+  width: 100px;
+  height: 100px;
+  background-color: var(--ion-color-primary-contrast);
+  border: 3px solid var(--ion-color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  ion-icon {
+    font-size: 48px;
+    color: var(--ion-color-primary);
+  }
+}
+
+.user-name {
+  text-align: center;
+  font-size: 26px; /* Ligeramente más grande */
+  font-weight: 700; /* Texto en negrita */
+  margin-bottom: 20px;
+  color: #000000; /* Texto en negro */
+}
+
+.user-info {
+  margin-bottom: 10px;
+}
+
+.black-text {
+  color: #000000; /* Asegura que el texto sea negro */
+  font-weight: 500; /* Semi-negrita */
+  
+  strong {
+    font-weight: 700; /* Negrita completa para información importante */
+  }
+}
+
+.bold-title {
+  font-weight: 700; /* Título en negrita */
+  color: #ffffff; /* Texto en blanco para contraste con fondo primary */
+  font-size: 18px; /* Ligeramente más grande */
+}
+
+.button-container {
+  margin-top: 30px;
+}
+
+// Nuevos estilos para permisos
+.permissions-card {
+  margin-top: 20px;
+  padding: 15px;
+  border-radius: 8px;
+  background-color: var(--ion-color-light);
+
+  h4 {
+    margin-top: 0;
+    margin-bottom: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ion-color-dark);
+  }
+}
+
+.permission-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 8px;
+  
+  ion-icon {
+    font-size: 20px;
+    margin-right: 10px;
+  }
+  
+  span {
+    font-size: 14px;
+    color: var(--ion-color-dark);
+  }
+}
+
+/* Estilos adicionales para botones y alertas de depuración */
+.mt-2 {
+  margin-top: 10px;
+}
+
+:host ::ng-deep .debug-alert {
+  --max-width: 90% !important;
+  --width: 90% !important;
+  
+  .alert-message {
+    max-height: 60vh !important;
+    overflow-y: auto !important;
+  }
+  
+  pre {
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    font-size: 12px !important;
+  }
+}

@@ -1,0 +1,122 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>{{ isEditing ? 'Editar' : 'Nuevo' }} Producto</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="dismiss()">
+        <ion-icon name="close-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <form [formGroup]="productForm" (ngSubmit)="save()">
+    
+    <!-- Nombre del producto -->
+    <ion-item>
+      <ion-label position="stacked">Nombre <span class="required">*</span></ion-label>
+      <ion-input formControlName="name" placeholder="Nombre del producto"></ion-input>
+      @if (hasError('name', 'required')) {
+        <div class="error-message">El nombre es obligatorio</div>
+      }
+    </ion-item>
+
+    <!-- Descripción -->
+    <ion-item>
+      <ion-label position="stacked">Descripción</ion-label>
+      <ion-textarea formControlName="description" placeholder="Descripción del producto" rows="3"></ion-textarea>
+    </ion-item>
+
+    <!-- Tipo de producto - NUEVO: Dinámico según especificaciones -->
+    <ion-item>
+      <ion-label position="stacked">Tipo de Producto <span class="required">*</span></ion-label>
+      <ion-select formControlName="type" placeholder="Seleccionar tipo">
+        <ion-select-option value="UNIQUE">Unidad (individual)</ion-select-option>
+        <ion-select-option value="BULK">Por Cantidad / Granel</ion-select-option>
+      </ion-select>
+      @if (hasError('type', 'required')) {
+        <div class="error-message">El tipo es obligatorio</div>
+      }
+    </ion-item>
+
+    <!-- Código - Solo visible y obligatorio para UNIQUE -->
+    @if (isCodeRequired) {
+      <ion-item>
+        <ion-label position="stacked">Código (SKU) <span class="required">*</span></ion-label>
+        <ion-input 
+          formControlName="code" 
+          placeholder="Ingrese el código único (ej: SKU-001)"
+          (keydown)="onCodeKeyDown($event)"
+          required>
+        </ion-input>
+        @if (hasError('code', 'required')) {
+          <div class="error-message">El código es obligatorio para productos por unidad</div>
+        }
+      </ion-item>
+    } @else {
+      <div class="helper-info">
+        <small>El código se generará automáticamente para productos por cantidad</small>
+      </div>
+    }
+
+    <!-- Stock - NUEVO: Limitado para UNIQUE -->
+    <ion-item>
+      <ion-label position="stacked">Stock Inicial <span class="required">*</span></ion-label>
+      <ion-input 
+        type="number" 
+        formControlName="stock" 
+        placeholder="Cantidad en inventario"
+        min="0"
+        step="1"
+        [disabled]="isStockDisabled">
+      </ion-input>
+      @if (isStockDisabled) {
+        <div class="helper-text">
+          <small>El stock para productos por unidad es siempre 1</small>
+        </div>
+      }
+      @if (hasError('stock', 'required')) {
+        <div class="error-message">El stock es obligatorio</div>
+      }
+      @if (hasError('stock', 'min')) {
+        <div class="error-message">El stock no puede ser negativo</div>
+      }
+      @if (hasError('stock', 'max')) {
+        <div class="error-message">El stock para productos únicos no puede ser mayor a 1</div>
+      }
+    </ion-item>
+
+    <!-- Precio de venta -->
+    <ion-item>
+      <ion-label position="stacked">Precio <span class="required">*</span></ion-label>
+      <ion-input type="number" formControlName="price" placeholder="Precio del producto" min="0" step="0.01">
+        <ion-icon name="pricetag-outline" slot="start"></ion-icon>
+      </ion-input>
+      @if (hasError('price', 'required')) {
+        <div class="error-message">El precio es obligatorio</div>
+      }
+      @if (hasError('price', 'min')) {
+        <div class="error-message">El precio no puede ser negativo</div>
+      }
+    </ion-item>
+
+    <!-- Categoría -->
+    <ion-item>
+      <ion-label position="stacked">Categoría</ion-label>
+      <ion-select formControlName="categoryId" placeholder="Seleccionar categoría">
+        <ion-select-option value="">Sin categoría</ion-select-option>
+        @for (cat of categories; track cat.id) {
+          <ion-select-option [value]="cat.id">{{ cat.name }}</ion-select-option>
+        }
+      </ion-select>
+    </ion-item>
+
+    <!-- Botón de guardar -->
+    <div class="ion-padding">
+      <ion-button expand="block" type="submit" [disabled]="productForm.invalid">
+        <ion-icon name="save-outline" slot="start"></ion-icon>
+        {{ isEditing ? 'Actualizar' : 'Crear' }} Producto
+      </ion-button>
+    </div>
+  </form>
+</ion-content>

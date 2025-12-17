@@ -1,0 +1,244 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/tab1"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Escáner de Productos</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <!-- Hidden input for HID barcode scanner -->
+  <input 
+    #hidScannerInput
+    type="text" 
+    class="hid-scanner-input"
+    (keydown)="onHidScannerKeyDown($event)"
+    (blur)="focusHidInput()"
+    autocomplete="off"
+    readonly
+  />
+  
+  <!-- Scanner mode selection -->
+  <ion-segment 
+    [(ngModel)]="scannerMode" 
+    (ionChange)="onScannerModeChange()"
+    *ngIf="!isScanning && !scannedProduct && !isLoading">
+    <ion-segment-button value="camera">
+      <ion-icon name="camera-outline"></ion-icon>
+      <ion-label>Cámara</ion-label>
+    </ion-segment-button>
+    <ion-segment-button value="hid">
+      <ion-icon name="scan-outline"></ion-icon>
+      <ion-label>Escáner HID</ion-label>
+    </ion-segment-button>
+  </ion-segment>
+
+  <!-- Instrucciones para modo cámara -->
+  <ion-card *ngIf="!isScanning && !scannedProduct && !isLoading && scannerMode === 'camera'">
+    <ion-card-content>
+      <div class="ion-text-center">
+        <ion-icon name="camera-outline" size="large" class="scan-icon"></ion-icon>
+        <h2>Escáner de Cámara</h2>
+        <p>Presiona el botón para escanear un código de barras con la cámara.</p>
+        <ion-button expand="block" (click)="startScan()" color="primary">
+          <ion-icon name="camera-outline" slot="start"></ion-icon>
+          Iniciar Escaneo con Cámara
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Instrucciones para modo HID -->
+  <ion-card *ngIf="!isScanning && !scannedProduct && !isLoading && scannerMode === 'hid'">
+    <ion-card-content>
+      <div class="ion-text-center">
+        <ion-icon name="scan-outline" size="large" class="scan-icon" [class.scanner-ready]="hidScannerReady"></ion-icon>
+        <h2>Escáner HID Pointmart</h2>
+        <p *ngIf="hidScannerReady" class="scanner-status ready">
+          <ion-icon name="checkmark-circle" color="success"></ion-icon>
+          Escáner listo - Simplemente escanee el código de barras
+        </p>
+        <p *ngIf="!hidScannerReady" class="scanner-status waiting">
+          <ion-icon name="time-outline" color="warning"></ion-icon>
+          Preparando escáner HID...
+        </p>
+        <div class="scanner-instructions">
+          <p><strong>Instrucciones:</strong></p>
+          <ul>
+            <li>Asegúrese de que el escáner Pointmart esté conectado</li>
+            <li>Apunte el escáner al código de barras</li>
+            <li>Presione el gatillo del escáner</li>
+            <li>El código se procesará automáticamente</li>
+          </ul>
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Indicador de carga -->
+  <div *ngIf="isLoading" class="loading-container ion-text-center">
+    <ion-spinner name="circular"></ion-spinner>
+    <p>Buscando producto...</p>
+  </div>
+
+  <!-- Mensaje de escaneo activo -->
+  <div *ngIf="isScanning" class="scanning-container ion-text-center">
+    <div class="scan-box">
+      <div class="scan-line"></div>
+    </div>
+    <h2>Escaneando...</h2>
+    <p>Coloque el código de barras en el centro de la pantalla</p>
+    <ion-button color="danger" (click)="stopScan()">
+      <ion-icon name="close-circle-outline" slot="start"></ion-icon>
+      Cancelar
+    </ion-button>
+  </div>
+
+  <!-- Resultado del escaneo - Producto encontrado -->
+  <ion-card *ngIf="scannedProduct && !isScanning && !isLoading">
+    <ion-card-content>
+      <div class="product-found">
+        <ion-icon name="checkmark-circle" color="success" size="large"></ion-icon>
+        <h2>Producto Encontrado</h2>
+        <ion-item lines="none">
+          <ion-label>
+            <h3>Nombre:</h3>
+            <p>{{ scannedProduct.name }}</p>
+          </ion-label>
+        </ion-item>
+        <ion-item lines="none">
+          <ion-label>
+            <h3>Código:</h3>
+            <p>{{ scannedProduct.code || 'Sin código interno' }}</p>
+          </ion-label>
+        </ion-item>
+        <ion-item lines="none" *ngIf="scannedProduct.barcode">
+          <ion-label>
+            <h3>Código de Barras:</h3>
+            <p>{{ scannedProduct.barcode }}</p>
+          </ion-label>
+        </ion-item>
+        <ion-item lines="none">
+          <ion-label>
+            <h3>Precio:</h3>
+            <p>{{ scannedProduct.price | currency }}</p>
+          </ion-label>
+        </ion-item>
+        <ion-item lines="none">
+          <ion-label>
+            <h3>Stock Actual:</h3>
+            <p>{{ scannedProduct.stock }} unidades</p>
+          </ion-label>
+        </ion-item>
+
+        <!-- Movement Registration Section -->
+        <div class="movement-section" *ngIf="!movementRegistered">
+          <h3>Registrar Movimiento de Inventario</h3>
+          
+          <!-- Movement Type Selection -->
+          <ion-segment [(ngModel)]="movementType" class="movement-type-segment">
+            <ion-segment-button value="entry">
+              <ion-icon name="add-circle-outline"></ion-icon>
+              <ion-label>Entrada</ion-label>
+            </ion-segment-button>
+            <ion-segment-button value="exit">
+              <ion-icon name="remove-circle-outline"></ion-icon>
+              <ion-label>Salida</ion-label>
+            </ion-segment-button>
+          </ion-segment>
+
+          <!-- Quantity Input -->
+          <ion-item class="quantity-item">
+            <ion-label position="stacked">
+              <span *ngIf="movementType === 'entry'">Cantidad a ingresar</span>
+              <span *ngIf="movementType === 'exit'">Cantidad a retirar</span>
+            </ion-label>
+            <ion-input 
+              type="number" 
+              min="1" 
+              [(ngModel)]="movementQuantity"
+              placeholder="Ingrese cantidad"
+              [max]="movementType === 'exit' ? scannedProduct.stock : null">
+            </ion-input>
+          </ion-item>
+
+          <!-- Movement Reason -->
+          <ion-item class="reason-item">
+            <ion-label position="stacked">Motivo del movimiento</ion-label>
+            <ion-select [(ngModel)]="movementReason" placeholder="Seleccione motivo">
+              <ion-select-option value="inventory_adjustment" *ngIf="movementType === 'entry'">Ajuste de inventario</ion-select-option>
+              <ion-select-option value="new_stock" *ngIf="movementType === 'entry'">Nueva mercancía</ion-select-option>
+              <ion-select-option value="returned_product" *ngIf="movementType === 'entry'">Producto devuelto</ion-select-option>
+              <ion-select-option value="sale" *ngIf="movementType === 'exit'">Venta</ion-select-option>
+              <ion-select-option value="damaged" *ngIf="movementType === 'exit'">Producto dañado</ion-select-option>
+              <ion-select-option value="lost" *ngIf="movementType === 'exit'">Producto perdido</ion-select-option>
+              <ion-select-option value="transfer" *ngIf="movementType === 'exit'">Transferencia</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <!-- Additional Notes -->
+          <ion-item class="notes-item">
+            <ion-label position="stacked">Notas adicionales (opcional)</ion-label>
+            <ion-textarea 
+              [(ngModel)]="movementNotes"
+              placeholder="Información adicional sobre el movimiento">
+            </ion-textarea>
+          </ion-item>
+
+          <!-- Register Movement Button -->
+          <ion-button 
+            expand="block" 
+            (click)="registerMovement()" 
+            [disabled]="!isMovementFormValid()"
+            color="primary"
+            class="register-movement-btn">
+            <ion-icon [name]="movementType === 'entry' ? 'add-circle-outline' : 'remove-circle-outline'" slot="start"></ion-icon>
+            {{ movementType === 'entry' ? 'Registrar Entrada' : 'Registrar Salida' }}
+          </ion-button>
+        </div>
+
+        <!-- Movement Success Message -->
+        <div class="movement-success" *ngIf="movementRegistered">
+          <ion-icon name="checkmark-circle" color="success" size="large"></ion-icon>
+          <h3>Movimiento Registrado</h3>
+          <p>El movimiento de inventario se ha registrado correctamente.</p>
+          <p><strong>Nuevo stock:</strong> {{ updatedStock }} unidades</p>
+        </div>
+
+        <div class="action-buttons">
+          <ion-button expand="block" (click)="viewProductDetails()" color="secondary" *ngIf="!movementRegistered">
+            <ion-icon name="eye-outline" slot="start"></ion-icon>
+            Ver Detalles
+          </ion-button>
+          <ion-button expand="block" (click)="scanAgain()" color="primary">
+            <ion-icon name="scan-outline" slot="start"></ion-icon>
+            Escanear Otro Producto
+          </ion-button>
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Mensaje de error -->
+  <ion-card *ngIf="error && !isScanning && !isLoading">
+    <ion-card-content>
+      <div class="error-container ion-text-center">
+        <ion-icon name="alert-circle" color="danger" size="large"></ion-icon>
+        <h2>{{ error }}</h2>
+        <p *ngIf="lastScannedCode">Código: {{ lastScannedCode }}</p>
+        <ion-button expand="block" (click)="scanAgain()" color="primary">
+          <ion-icon name="scan-outline" slot="start"></ion-icon>
+          Intentar Nuevamente
+        </ion-button>
+      </div>
+    </ion-card-content>
+  </ion-card>
+</ion-content>
+
+<!-- Botón flotante para volver a escanear -->
+<ion-fab vertical="bottom" horizontal="end" slot="fixed" *ngIf="!isScanning">
+  <ion-fab-button (click)="startScan()">
+    <ion-icon name="scan-outline"></ion-icon>
+  </ion-fab-button>
+</ion-fab>

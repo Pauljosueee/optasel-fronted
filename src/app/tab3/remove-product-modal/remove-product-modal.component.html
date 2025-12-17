@@ -1,0 +1,114 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Retirar Producto</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="closeModal()">
+        <ion-icon name="close-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <form [formGroup]="removeForm" (ngSubmit)="removeProduct()">
+    
+    <!-- Información del producto -->
+    <div class="product-info">
+      <ion-item lines="none">
+        <ion-icon name="remove-circle-outline" color="danger" slot="start"></ion-icon>
+        <ion-label>
+          <h2>{{ product?.name }}</h2>
+          <p>Stock actual: <strong>{{ product?.stock }} unidades</strong></p>
+          <p>Código: {{ product?.code }}</p>
+          <p class="help-text">💡 Puedes retirar una cantidad parcial o eliminar completamente el producto</p>
+        </ion-label>
+      </ion-item>
+    </div>
+
+    <ion-grid>
+      <ion-row>
+        <ion-col size="12">
+          
+          <!-- Cantidad a retirar -->
+          <ion-item>
+            <ion-label position="stacked">Cantidad a retirar *</ion-label>
+            <ion-select 
+              formControlName="quantity" 
+              interface="popover"
+              placeholder="Seleccionar cantidad">
+              <ion-select-option 
+                *ngFor="let option of quantityOptions" 
+                [value]="option">
+                {{ option }} {{ option === 1 ? 'unidad' : 'unidades' }}
+                @if (option === product?.stock) {
+                  <span class="complete-removal"> (Eliminar completamente)</span>
+                }
+              </ion-select-option>
+            </ion-select>
+          </ion-item>
+          @if (isFieldInvalid('quantity')) {
+            <ion-note color="danger" class="error-message">
+              {{ getFieldError('quantity') }}
+            </ion-note>
+          }
+
+          <!-- Razón del retiro -->
+          <ion-item>
+            <ion-label position="stacked">Razón del retiro *</ion-label>
+            <ion-textarea 
+              formControlName="reason"
+              placeholder="Describe por qué estás retirando este producto (mínimo 10 caracteres)"
+              rows="3"
+              maxlength="200">
+            </ion-textarea>
+          </ion-item>
+          @if (isFieldInvalid('reason')) {
+            <ion-note color="danger" class="error-message">
+              {{ getFieldError('reason') }}
+            </ion-note>
+          }
+
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+
+    <!-- Mensaje de confirmación -->
+    @if (removeForm.get('quantity')?.value) {
+      <div class="confirmation-message">
+        <ion-item lines="none" class="warning-item">
+          <ion-icon name="warning-outline" color="warning" slot="start"></ion-icon>
+          <ion-label class="ion-text-wrap">
+            <p>{{ getConfirmationMessage() }}</p>
+          </ion-label>
+        </ion-item>
+      </div>
+    }
+
+    <!-- Botones de acción -->
+    <div class="action-buttons">
+      <ion-grid>
+        <ion-row>
+          <ion-col size="6">
+            <ion-button 
+              expand="block" 
+              fill="outline" 
+              color="medium"
+              (click)="closeModal()">
+              Cancelar
+            </ion-button>
+          </ion-col>
+          <ion-col size="6">
+            <ion-button 
+              expand="block" 
+              color="danger"
+              type="submit"
+              [disabled]="removeForm.invalid">
+              {{ removeForm.get('quantity')?.value === product?.stock ? 'Eliminar' : 'Retirar' }}
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </div>
+
+  </form>
+</ion-content>

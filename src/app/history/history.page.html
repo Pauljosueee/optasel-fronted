@@ -1,0 +1,232 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Historial de Actividades</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="toggleFilters()">
+        <ion-icon name="filter-outline"></ion-icon>
+      </ion-button>
+      <ion-button fill="clear" (click)="exportLogs()">
+        <ion-icon name="download-outline"></ion-icon>
+      </ion-button>
+      <ion-button fill="clear" (click)="refreshLogs()">
+        <ion-icon name="refresh-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <!-- Barra de búsqueda y controles de fecha -->
+  <div class="search-container">
+    <ion-searchbar
+      [(ngModel)]="searchTerm"
+      (ionInput)="onSearchChange()"
+      placeholder="Buscar en historial..."
+      show-clear-button="focus">
+    </ion-searchbar>
+    
+    <!-- Controles de fecha -->
+    <div class="date-controls">
+      <ion-chip color="primary" (click)="toggleCalendar()">
+        <ion-icon name="calendar-outline"></ion-icon>
+        <ion-label>Seleccionar fecha específica</ion-label>
+      </ion-chip>
+      
+      <ion-item>
+        <ion-label>Mes:</ion-label>
+        <input 
+          type="month" 
+          [(ngModel)]="selectedMonth" 
+          (change)="onMonthChange()"
+          class="month-picker">
+      </ion-item>
+    </div>
+    
+    <!-- Calendario para fecha específica -->
+    @if (showCalendar) {
+      <ion-card class="calendar-card">
+        <ion-card-header>
+          <ion-card-title>Seleccionar Fecha Específica</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-datetime
+            [(ngModel)]="selectedDate"
+            (ionChange)="onDateSelect()"
+            presentation="date"
+            [showDefaultButtons]="true">
+          </ion-datetime>
+        </ion-card-content>
+      </ion-card>
+    }
+  </div>
+
+  <!-- Panel de filtros -->
+  @if (showFilters) {
+    <ion-card class="filters-card">
+      <ion-card-header>
+        <ion-card-title>Filtros Avanzados</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-grid>
+          <ion-row>
+            <!-- Filtro por usuario -->
+            <ion-col size="12" size-md="6">
+              <ion-item>
+                <ion-label position="stacked">Usuario</ion-label>
+                <ion-select 
+                  [(ngModel)]="filters.userId"
+                  (ionChange)="applyFilters()"
+                  placeholder="Todos los usuarios">
+                  <ion-select-option [value]="undefined">Todos</ion-select-option>
+                  <ion-select-option 
+                    *ngFor="let user of users" 
+                    [value]="user.id">
+                    {{ user.name }} ({{ user.role }})
+                  </ion-select-option>
+                </ion-select>
+              </ion-item>
+            </ion-col>
+            
+            <!-- Filtro por acción -->
+            <ion-col size="12" size-md="6">
+              <ion-item>
+                <ion-label position="stacked">Tipo de Acción</ion-label>
+                <ion-select 
+                  [(ngModel)]="filters.action"
+                  (ionChange)="applyFilters()"
+                  placeholder="Todas las acciones">
+                  <ion-select-option 
+                    *ngFor="let action of actionOptions" 
+                    [value]="action.value">
+                    {{ action.label }}
+                  </ion-select-option>
+                </ion-select>
+              </ion-item>
+            </ion-col>
+          </ion-row>
+          
+          <!-- Botones de acción -->
+          <ion-row>
+            <ion-col size="12">
+              <div class="filter-actions">
+                <ion-button fill="clear" (click)="clearFilters()">
+                  <ion-icon name="close-outline" slot="start"></ion-icon>
+                  Limpiar Filtros
+                </ion-button>
+                <div class="filter-info">
+                  @if (filters.startDate && filters.endDate) {
+                    <ion-chip color="tertiary" class="date-range-chip">
+                      <ion-icon name="calendar-outline"></ion-icon>
+                      <ion-label>{{ filters.startDate }} a {{ filters.endDate }}</ion-label>
+                    </ion-chip>
+                  }
+                  <ion-chip class="results-chip" color="primary">
+                    {{ filteredLogs.length }} resultados
+                  </ion-chip>
+                </div>
+              </div>
+            </ion-col>
+          </ion-row>
+        </ion-grid>
+      </ion-card-content>
+    </ion-card>
+  }
+
+  <!-- Lista de logs -->
+  <div class="logs-container">
+    @if (loading) {
+      <div class="loading-container">
+        <ion-spinner></ion-spinner>
+        <p>Cargando historial...</p>
+      </div>
+    } @else if (filteredLogs.length === 0) {
+      <div class="empty-state">
+        <ion-icon name="time-outline" class="empty-icon"></ion-icon>
+        <h3>No hay actividades registradas</h3>
+        <p>
+          @if (searchTerm || objectKeys(filters).length > 0) {
+            No se encontraron resultados con los filtros aplicados.
+          } @else {
+            Aún no hay actividades en el sistema.
+          }
+        </p>
+      </div>
+    } @else {
+      @for (log of filteredLogs; track log.id) {
+        <ion-card class="log-card">
+          <ion-card-content>
+            <div class="log-header">
+              <div class="log-action">
+                <ion-chip 
+                  [color]="getActionConfig(log.action).color"
+                  class="action-chip">
+                  <ion-icon [name]="getActionConfig(log.action).icon" slot="start"></ion-icon>
+                  {{ getActionConfig(log.action).label }}
+                </ion-chip>
+                <span class="log-entity">
+                  {{ getEntityConfig(log.entity).label }}
+                  @if (log.entityName) {
+                    - {{ log.entityName }}
+                  }
+                </span>
+              </div>
+              <div class="log-timestamp">
+                <ion-icon name="time-outline"></ion-icon>
+                {{ formatTimestamp(log.timestamp) }}
+              </div>
+            </div>
+            
+            <div class="log-description">
+              {{ log.description }}
+            </div>
+            
+            <div class="log-footer">
+              <div class="log-user">
+                <ion-avatar class="user-avatar">
+                  <ion-icon name="person-outline"></ion-icon>
+                </ion-avatar>
+                <div class="user-info">
+                  <span class="user-name">{{ log.userName }}</span>
+                  <span class="user-role">{{ log.userRole }}</span>
+                </div>
+              </div>
+              
+              @if (log.details) {
+                <ion-button 
+                  fill="clear" 
+                  size="small"
+                  id="details-trigger-{{ log.id }}">
+                  <ion-icon name="information-circle-outline" slot="start"></ion-icon>
+                  Detalles
+                </ion-button>
+                <ion-popover 
+                  [trigger]="'details-trigger-' + log.id" 
+                  trigger-action="click">
+                  <ng-template>
+                    <ion-content class="details-popover">
+                      <div class="details-content">
+                        <h4>Detalles de la acción</h4>
+                        <pre>{{ log.details | json }}</pre>
+                      </div>
+                    </ion-content>
+                  </ng-template>
+                </ion-popover>
+              }
+            </div>
+          </ion-card-content>
+        </ion-card>
+      }
+    }
+  </div>
+
+  <!-- Refrescar para más -->
+  <ion-refresher slot="fixed" (ionRefresh)="refreshLogs($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Scroll infinito para cargar más -->
+  <ion-infinite-scroll (ionInfinite)="loadMore($event)">
+    <ion-infinite-scroll-content></ion-infinite-scroll-content>
+  </ion-infinite-scroll>
+
+</ion-content>

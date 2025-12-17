@@ -1,0 +1,462 @@
+import { Component, inject, OnInit, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { 
+  IonHeader, 
+  IonToolbar, 
+  IonTitle, 
+  IonContent, 
+  IonCard, 
+  IonCardContent,
+  IonButton,
+  IonList,
+  IonItem,
+  IonLabel,
+  LoadingController,
+  ToastController,
+  AlertController,
+  ModalController,
+  IonInput,
+  IonSelect,
+  IonSelectOption,
+  IonSpinner,
+  IonIcon,
+  IonBadge,
+  IonChip,
+  IonThumbnail,
+  IonButtons,
+  IonFab,
+  IonFabButton
+} from '@ionic/angular/standalone';
+import { ApiService } from '../services/api';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { AdminOnlyDirective } from '../directives';
+import { RouterLink } from '@angular/router';
+import { addIcons } from 'ionicons';
+import { 
+  addOutline, 
+  refreshOutline, 
+  searchOutline, 
+  eyeOutline, 
+  createOutline, 
+  trashOutline,
+  personOutline,
+  shieldCheckmarkOutline,
+  informationCircleOutline,
+  peopleOutline,
+  people,
+  imageOutline,
+  barcodeOutline,
+  pricetagOutline,
+  cubeOutline,
+  saveOutline,
+  closeOutline
+} from 'ionicons/icons';
+import { ProductModalComponent } from './product-modal/product-modal.component';
+
+@Component({
+  selector: 'app-tab1',
+  templateUrl: 'tab1.page.html',
+  styleUrls: ['tab1.page.scss'],
+  standalone: true,
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [
+    CommonModule,
+    FormsModule,
+    RouterLink,
+    IonHeader, 
+    IonToolbar, 
+    IonTitle, 
+    IonContent, 
+    IonCard, 
+    IonCardContent,
+    IonButton,
+    IonList,
+    IonItem,
+    IonLabel,
+    IonInput,
+    IonSelect,
+    IonSelectOption,
+    IonSpinner,
+    IonIcon,
+    IonBadge,
+    IonChip,
+    IonThumbnail,
+    IonButtons,
+    IonFab,
+    IonFabButton,
+    AdminOnlyDirective,
+    ProductModalComponent
+  ],
+})
+export class Tab1Page implements OnInit {
+  private apiService = inject(ApiService);
+  private loadingController = inject(LoadingController);
+  private toastController = inject(ToastController);
+  private alertController = inject(AlertController);
+  private modalController = inject(ModalController);
+
+  // Propiedades para control de UI
+  loading = false;
+  userRole = '';
+  
+  // Datos del inventario
+  products: any[] = [];
+  categories: any[] = [];
+  
+  // Filtros
+  searchText = '';
+  selectedCategory = '';
+  
+  // Datos originales sin filtrar
+  allProducts: any[] = [];
+
+  constructor() {
+    addIcons({ 
+      addOutline, 
+      refreshOutline, 
+      searchOutline, 
+      eyeOutline, 
+      createOutline, 
+      trashOutline,
+      personOutline,
+      shieldCheckmarkOutline,
+      informationCircleOutline,
+      peopleOutline,
+      people,
+      imageOutline,
+      barcodeOutline,
+      pricetagOutline,
+      cubeOutline,
+      saveOutline,
+      closeOutline
+    });
+  }
+
+  ngOnInit() {
+    // Obtener el rol del usuario actual
+    this.userRole = this.apiService.getUserRole() || 'usuario';
+    console.log('Rol del usuario:', this.userRole);
+    
+    // Cargar datos del inventario
+    this.refreshInventory();
+  }
+
+  async refreshInventory() {
+    this.loading = true;
+    
+    try {
+      // Cargar categorías
+      const categoriesResponse = await this.loadCategories();
+      this.categories = categoriesResponse.data || [];
+      
+      // Cargar productos
+      const productsResponse = await this.loadProducts();
+      this.allProducts = productsResponse.data || [];
+      this.products = [...this.allProducts];
+      
+      // Enriquecer productos con nombre de categoría
+      this.enrichProductsWithCategoryNames();
+      
+      // Mostrar toast de éxito
+      this.showToast('Inventario actualizado correctamente', 'success');
+    } catch (error) {
+      console.error('Error al cargar inventario:', error);
+      this.showToast('Error al cargar el inventario', 'danger');
+    } finally {
+      this.loading = false;
+    }
+  }
+  
+  // Cargar categorías de forma asíncrona
+  private loadCategories(): Promise<any> {
+    return new Promise((resolve, reject) => {
+      this.apiService.getCategories().subscribe({
+        next: (response) => resolve(response),
+        error: (error) => reject(error)
+      });
+    });
+  }
+  
+  // Cargar productos de forma asíncrona
+  private loadProducts(): Promise<any> {
+    return new Promise((resolve, reject) => {
+      this.apiService.getProducts().subscribe({
+        next: (response) => resolve(response),
+        error: (error) => reject(error)
+      });
+    });
+  }
+  
+  // Enriquecer productos con nombres de categoría
+  private enrichProductsWithCategoryNames() {
+    // Crear un mapa de categorías para acceso rápido
+    const categoryMap = new Map(
+      this.categories.map(cat => [cat.id, cat.name])
+    );
+    
+    // Agregar nombre de categoría a cada producto
+    this.allProducts.forEach(product => {
+      product.categoryName = product.categoryId ? 
+        categoryMap.get(product.categoryId) || 'Sin categoría' : 
+        'Sin categoría';
+    });
+    
+    // Aplicar el mismo enriquecimiento a los productos filtrados
+    this.products.forEach(product => {
+      product.categoryName = product.categoryId ? 
+        categoryMap.get(product.categoryId) || 'Sin categoría' : 
+        'Sin categoría';
+    });
+  }
+  
+  // Mostrar modal para agregar producto al inventario (solo admin)
+  async showAddInventoryModal() {
+    // Comprobar si el usuario tiene permiso
+    if (this.userRole !== 'admin') {
+      this.showToast('No tiene permisos para agregar productos', 'warning');
+      return;
+    }
+    
+    // Crear y mostrar el modal con el componente de producto
+    const modal = await this.modalController.create({
+      component: ProductModalComponent,
+      componentProps: {
+        categories: this.categories
+      },
+      backdropDismiss: false
+    });
+    
+    // Evento que se dispara cuando el modal se cierra
+    modal.onDidDismiss().then((result) => {
+      if (result && result.data) {
+        // Si el modal devuelve datos, significa que se creó un producto
+        this.createProduct(result.data);
+      }
+    });
+    
+    await modal.present();
+  }
+  
+  // Crear un nuevo producto
+  async createProduct(productData: any) {
+    try {
+      const loader = await this.loadingController.create({
+        message: 'Guardando producto...'
+      });
+      await loader.present();
+      
+      // Llamar al API para crear el producto
+      this.apiService.createProduct(productData).subscribe({
+        next: (response) => {
+          loader.dismiss();
+          
+          if (response && response.success) {
+            // Mostrar mensaje de éxito
+            this.showToast('Producto creado correctamente', 'success');
+            
+            // Actualizar la lista de productos
+            this.refreshInventory();
+          } else {
+            this.showToast('Error al crear el producto: ' + response.message, 'danger');
+          }
+        },
+        error: (error) => {
+          loader.dismiss();
+          console.error('Error al crear producto:', error);
+          this.showToast('Error al crear el producto. Intente nuevamente.', 'danger');
+        }
+      });
+    } catch (error) {
+      console.error('Error inesperado:', error);
+      this.showToast('Error inesperado. Intente nuevamente.', 'danger');
+    }
+  }
+
+  // Editar producto (solo admin)
+  async editProduct(product: any) {
+    if (this.userRole !== 'admin') {
+      this.showToast('No tiene permisos para editar productos', 'warning');
+      return;
+    }
+    
+    // Crear y mostrar el modal con el componente de producto
+    const modal = await this.modalController.create({
+      component: ProductModalComponent,
+      componentProps: {
+        product: product,
+        categories: this.categories
+      },
+      backdropDismiss: false
+    });
+    
+    // Evento que se dispara cuando el modal se cierra
+    modal.onDidDismiss().then((result) => {
+      if (result && result.data) {
+        // Si el modal devuelve datos, significa que se editó un producto
+        this.updateProduct(product.id, result.data);
+      }
+    });
+    
+    await modal.present();
+  }
+  
+  // Actualizar un producto existente
+  async updateProduct(id: number, productData: any) {
+    try {
+      const loader = await this.loadingController.create({
+        message: 'Actualizando producto...'
+      });
+      await loader.present();
+      
+      // Llamar al API para actualizar el producto
+      this.apiService.updateProduct(id, productData).subscribe({
+        next: (response) => {
+          loader.dismiss();
+          
+          if (response && response.success) {
+            // Mostrar mensaje de éxito
+            this.showToast('Producto actualizado correctamente', 'success');
+            
+            // Actualizar la lista de productos
+            this.refreshInventory();
+          } else {
+            this.showToast('Error al actualizar el producto: ' + response.message, 'danger');
+          }
+        },
+        error: (error) => {
+          loader.dismiss();
+          console.error('Error al actualizar producto:', error);
+          this.showToast('Error al actualizar el producto. Intente nuevamente.', 'danger');
+        }
+      });
+    } catch (error) {
+      console.error('Error inesperado:', error);
+      this.showToast('Error inesperado. Intente nuevamente.', 'danger');
+    }
+  }
+  
+  // Ver detalles de un producto (todos los usuarios)
+  async viewProductDetails(product: any) {
+    const alert = await this.alertController.create({
+      header: product.name,
+      subHeader: product.categoryName,
+      message: `
+        <p><strong>Descripción:</strong> ${product.description || 'Sin descripción'}</p>
+        <p><strong>Precio:</strong> $${product.price || 0}</p>
+        <p><strong>Stock actual:</strong> ${product.stock || 0} unidades</p>
+        <p><strong>Código:</strong> ${product.code || 'No disponible'}</p>
+      `,
+      buttons: ['Cerrar']
+    });
+    
+    await alert.present();
+  }
+  
+  // Confirmar eliminación de producto (solo admin)
+  async confirmDeleteProduct(product: any) {
+    if (this.userRole !== 'admin') {
+      this.showToast('No tiene permisos para eliminar productos', 'warning');
+      return;
+    }
+    
+    const alert = await this.alertController.create({
+      header: 'Confirmar eliminación',
+      message: `¿Está seguro que desea eliminar el producto "${product.name}"?`,
+      buttons: [
+        {
+          text: 'Cancelar',
+          role: 'cancel'
+        },
+        {
+          text: 'Eliminar',
+          role: 'destructive',
+          handler: () => {
+            this.deleteProduct(product.id);
+          }
+        }
+      ]
+    });
+    
+    await alert.present();
+  }
+  
+  // Eliminar un producto
+  async deleteProduct(id: number) {
+    try {
+      const loader = await this.loadingController.create({
+        message: 'Eliminando producto...'
+      });
+      await loader.present();
+      
+      // Llamar al API para eliminar el producto
+      this.apiService.deleteProduct(id).subscribe({
+        next: (response) => {
+          loader.dismiss();
+          
+          if (response && response.success) {
+            // Mostrar mensaje de éxito
+            this.showToast('Producto eliminado correctamente', 'success');
+            
+            // Actualizar la lista de productos
+            this.refreshInventory();
+          } else {
+            this.showToast('Error al eliminar el producto: ' + response.message, 'danger');
+          }
+        },
+        error: (error) => {
+          loader.dismiss();
+          console.error('Error al eliminar producto:', error);
+          this.showToast('Error al eliminar el producto. Intente nuevamente.', 'danger');
+        }
+      });
+    } catch (error) {
+      console.error('Error inesperado:', error);
+      this.showToast('Error inesperado. Intente nuevamente.', 'danger');
+    }
+  }
+  
+  // Aplicar filtros de búsqueda
+  applyFilters() {
+    // Restaurar los productos desde el conjunto completo
+    let filteredProducts = [...this.allProducts];
+    
+    // Filtrar por texto de búsqueda si existe
+    if (this.searchText) {
+      const searchLower = this.searchText.toLowerCase();
+      filteredProducts = filteredProducts.filter(product => 
+        product.name.toLowerCase().includes(searchLower) || 
+        (product.description && product.description.toLowerCase().includes(searchLower)) ||
+        (product.code && product.code.toLowerCase().includes(searchLower))
+      );
+    }
+    
+    // Filtrar por categoría si se ha seleccionado
+    if (this.selectedCategory) {
+      filteredProducts = filteredProducts.filter(product => 
+        product.categoryId === this.selectedCategory
+      );
+    }
+    
+    // Actualizar la lista mostrada
+    this.products = filteredProducts;
+  }
+  
+  // Limpiar todos los filtros
+  clearFilters() {
+    this.searchText = '';
+    this.selectedCategory = '';
+    this.products = [...this.allProducts];
+  }
+  
+  // Utilidad para mostrar toasts
+  async showToast(message: string, color: string = 'primary') {
+    const toast = await this.toastController.create({
+      message,
+      duration: 2000,
+      color,
+      position: 'bottom'
+    });
+    
+    await toast.present();
+  }
+}

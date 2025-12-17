@@ -25,13 +25,263 @@
 @import "@ionic/angular/css/text-transformation.css";
 @import "@ionic/angular/css/flex-utils.css";
 
-/**
- * Ionic Dark Mode
- * -----------------------------------------------------
- * For more info, please see:
- * https://ionicframework.com/docs/theming/dark-mode
- */
+// Importación del tema personalizado
+@import "./theme/variables.scss";
 
-/* @import "@ionic/angular/css/palettes/dark.always.css"; */
-/* @import "@ionic/angular/css/palettes/dark.class.css"; */
-@import '@ionic/angular/css/palettes/dark.system.css';
+// Estilos globales personalizados
+// -----------------------------------------------------
+
+// Tipografía
+body {
+  font-family: 'Segoe UI', 'Roboto', sans-serif;
+  color: #000000; /* Color de texto global a negro */
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 700; /* Títulos más gruesos/negrita */
+  color: #000000; /* Color negro para títulos */
+}
+
+// Animaciones para transiciones suaves
+.animate-fade-in {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+// Estilos de página/pantalla
+.page-content {
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --padding-top: 16px;
+  --padding-bottom: 16px;
+}
+
+// Tarjetas personalizadas
+.custom-card {
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  margin: 16px 0;
+  background: white;
+}
+
+.card-header {
+  padding: 16px;
+  border-bottom: 1px solid var(--ion-border-color);
+  background: var(--ion-color-light);
+}
+
+.card-content {
+  padding: 16px;
+}
+
+// Utilidades de margen
+.ml-5 {
+  margin-left: 5px !important;
+}
+
+.mr-5 {
+  margin-right: 5px !important;
+}
+
+.mt-5 {
+  margin-top: 5px !important;
+}
+
+.mb-5 {
+  margin-bottom: 5px !important;
+}
+
+// Iconos personalizados
+.icon-large {
+  font-size: 24px;
+}
+
+.icon-medium {
+  font-size: 20px;
+}
+
+.icon-small {
+  font-size: 16px;
+}
+
+// Estilos para elementos de formulario
+.form-group {
+  margin-bottom: 16px;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 500;
+  color: var(--ion-color-dark);
+}
+
+// Botones personalizados
+.btn-outline {
+  --border-width: 1px;
+  --border-style: solid;
+}
+
+// Lista de productos/items
+.product-item {
+  margin-bottom: 8px;
+  border-radius: 8px;
+}
+
+.product-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.product-name {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.product-details {
+  font-size: 14px;
+  color: var(--ion-color-medium);
+}
+
+// Estados de acción
+.action-buttons {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+// Scanner overlay styles
+body.scanner-active {
+  --background: transparent !important;
+  --ion-background-color: transparent !important;
+  background: transparent !important;
+}
+
+body.scanner-active ion-content,
+body.scanner-active ion-header,
+body.scanner-active ion-footer,
+body.scanner-active ion-toolbar {
+  --background: transparent !important;
+  --ion-background-color: transparent !important;
+  background: transparent !important;
+}
+
+body.scanner-active .ion-page {
+  background: transparent !important;
+}
+
+body.scanner-active ion-content * {
+  visibility: hidden;
+}
+
+body.scanner-active .scanning-container,
+body.scanner-active .scanning-container * {
+  visibility: visible !important;
+  z-index: 9999;
+}
+
+.scanner-ui {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.scan-box {
+  border: 2px solid var(--ion-color-primary);
+  width: 80%;
+  height: 50%;
+  max-width: 300px;
+  max-height: 300px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.5);
+}
+
+.scan-instructions {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.7);
+  padding: 12px 20px;
+  border-radius: 20px;
+  z-index: 1000;
+}
+
+.scan-success-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(76, 175, 80, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1001;
+}
+
+.scan-success-icon {
+  font-size: 64px;
+  color: white;
+}
+
+// Avatar personalizado
+.avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ion-color-primary);
+  color: white;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+// Badge personalizado para roles
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.role-badge ion-icon {
+  font-size: 14px;
+}
+
+// Responsive design helpers
+@media (max-width: 768px) {
+  .hide-on-mobile {
+    display: none !important;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+
+@media (min-width: 769px) {
+  .hide-on-desktop {
+    display: none !important;
+  }
+}

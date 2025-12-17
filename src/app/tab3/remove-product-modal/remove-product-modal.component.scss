@@ -1,0 +1,164 @@
+/* Estilos para modal tradicional */
+ion-header {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+ion-toolbar {
+  --background: var(--ion-color-primary);
+  --color: white;
+}
+
+ion-title {
+  font-weight: 600;
+  font-size: 1.1em;
+}
+
+ion-content {
+  --padding-top: 16px;
+  --padding-bottom: 16px;
+  --padding-start: 16px;
+  --padding-end: 16px;
+}
+
+.product-info {
+  background: var(--ion-color-light);
+  border-radius: 12px;
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid var(--ion-color-light-shade);
+}
+
+.product-info ion-item {
+  --background: transparent;
+  --padding-start: 0;
+  --inner-padding-end: 0;
+}
+
+.product-info h2 {
+  color: var(--ion-color-dark);
+  font-weight: 600;
+  margin: 0 0 8px 0;
+  font-size: 1.2em;
+}
+
+.product-info p {
+  color: var(--ion-color-medium);
+  margin: 4px 0;
+  font-size: 0.9em;
+}
+
+.help-text {
+  color: var(--ion-color-primary) !important;
+  font-style: italic;
+  font-size: 0.85em !important;
+  background: var(--ion-color-primary-tint);
+  padding: 8px 12px;
+  border-radius: 8px;
+  margin-top: 8px !important;
+}
+
+.error-message {
+  padding: 4px 16px;
+  font-size: 0.8em;
+  margin-top: 4px;
+}
+
+.confirmation-message {
+  margin: 20px 0;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.warning-item {
+  --background: var(--ion-color-warning-tint);
+  --border-radius: 12px;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--ion-color-warning-shade);
+}
+
+.warning-item ion-label p {
+  color: var(--ion-color-warning-shade);
+  font-weight: 500;
+  margin: 0;
+  font-size: 0.95em;
+}
+
+.complete-removal {
+  color: var(--ion-color-danger);
+  font-weight: 600;
+  font-style: italic;
+  font-size: 0.9em;
+}
+
+.action-buttons {
+  margin-top: 32px;
+  padding: 0;
+}
+
+.action-buttons ion-button {
+  height: 48px;
+  font-weight: 600;
+  border-radius: 12px;
+  text-transform: none;
+}
+
+ion-textarea {
+  --padding-start: 12px;
+  --padding-end: 12px;
+  --padding-top: 12px;
+  --padding-bottom: 12px;
+  background: var(--ion-color-light);
+  border-radius: 8px;
+  border: 1px solid var(--ion-color-medium-tint);
+}
+
+ion-select {
+  --padding-start: 12px;
+  --padding-end: 12px;
+  background: var(--ion-color-light);
+  border-radius: 8px;
+  border: 1px solid var(--ion-color-medium-tint);
+}
+
+ion-item {
+  --inner-padding-end: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  margin-bottom: 16px;
+}
+
+ion-label[position="stacked"] {
+  margin-bottom: 8px;
+  font-weight: 600;
+  color: var(--ion-color-dark);
+  font-size: 0.9em;
+}
+
+/* Estilo para formularios reactivos */
+.ng-invalid.ng-touched:not(form) {
+  --border-color: var(--ion-color-danger) !important;
+  border-color: var(--ion-color-danger) !important;
+}
+
+.ng-valid.ng-touched:not(form) {
+  --border-color: var(--ion-color-success) !important;
+  border-color: var(--ion-color-success) !important;
+}
+
+/* Responsive para pantallas pequeñas */
+@media (max-width: 576px) {
+  ion-content {
+    --padding-start: 12px;
+    --padding-end: 12px;
+  }
+  
+  .product-info {
+    padding: 12px;
+  }
+  
+  .action-buttons ion-button {
+    height: 44px;
+    font-size: 0.9em;
+  }
+}

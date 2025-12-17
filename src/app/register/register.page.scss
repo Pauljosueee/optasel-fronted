@@ -1,0 +1,341 @@
+/* Animaciones */
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideDown {
+  from { 
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to { 
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from { 
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to { 
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Contenedor principal */
+.auth-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 16px;
+  height: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  position: relative;
+  animation: fadeIn 0.8s ease-out;
+}
+
+/* Logo y título */
+.logo-container {
+  text-align: center;
+  margin-bottom: 32px;
+  animation: slideDown 0.8s ease-out;
+  
+  .logo-icon {
+    font-size: 84px;
+    color: var(--ion-color-primary);
+    filter: drop-shadow(0 8px 15px rgba(51, 102, 153, 0.4));
+    animation: pulse 2.5s infinite ease-in-out;
+    margin-bottom: 16px;
+  }
+  
+  h1 {
+    margin-top: 16px;
+    font-weight: 800;
+    font-size: 32px;
+    color: #000000;
+    margin-bottom: 0;
+    letter-spacing: -0.5px;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  }
+  
+  .company-name {
+    margin-top: 8px;
+    font-size: 18px;
+    color: #000000;
+    letter-spacing: 2px;
+    font-weight: 600;
+    opacity: 0.8;
+  }
+}
+
+/* Tarjeta de registro */
+.auth-card {
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+  border-radius: 16px;
+  overflow: hidden;
+  margin: 0;
+  background: white;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  animation: slideUp 0.8s ease-out;
+  transition: transform 0.3s, box-shadow 0.3s;
+  
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+  }
+}
+
+/* Formulario */
+.register-form {
+  animation: slideUp 0.8s ease-out;
+}
+
+.form-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: #000000;
+  margin-top: 0;
+  margin-bottom: 20px;
+  text-align: center;
+  padding-bottom: 12px;
+  border-bottom: 2px solid rgba(0, 0, 0, 0.05);
+  letter-spacing: -0.3px;
+  animation: fadeIn 0.8s ease-out;
+}
+
+/* Elementos del formulario */
+ion-item {
+  --border-radius: 10px;
+  --background: rgba(245, 247, 250, 0.6);
+  --border-color: transparent;
+  margin-bottom: 14px;
+  --padding-start: 16px;
+  --highlight-height: 2px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+  animation: fadeIn 0.6s ease-out;
+  
+  &:nth-child(1) {
+    animation-delay: 0.1s;
+  }
+  
+  &:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+  
+  &:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  
+  &.ion-valid {
+    --background: rgba(46, 204, 113, 0.08);
+    --border-color: rgba(46, 204, 113, 0.3);
+  }
+  
+  &.ion-invalid.ion-touched {
+    --background: rgba(0, 0, 0, 0.03);
+    --border-color: rgba(0, 0, 0, 0.15);
+  }
+}
+
+.custom-item {
+  --border-radius: 10px;
+  --background: rgba(245, 247, 250, 0.6);
+  --border-color: transparent;
+  margin-bottom: 14px;
+  
+  &.ion-valid {
+    --background: rgba(46, 204, 113, 0.08);
+    --border-color: rgba(46, 204, 113, 0.3);
+  }
+  
+  &.ion-invalid.ion-touched {
+    --background: rgba(0, 0, 0, 0.03);
+    --border-color: rgba(0, 0, 0, 0.15);
+  }
+}
+
+/* Mensajes de error */
+.error-message {
+  color: #000000;
+  font-size: 12px;
+  margin-left: 16px;
+  margin-top: 6px;
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  
+  &:before {
+    content: "•";
+    margin-right: 6px;
+    color: var(--ion-color-primary);
+  }
+}
+
+.error-container {
+  margin-top: 16px;
+  text-align: center;
+  padding: 12px;
+  border-radius: 10px;
+  background-color: rgba(0, 0, 0, 0.03);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  animation: fadeIn 0.5s ease-out;
+  
+  ion-icon {
+    vertical-align: middle;
+    margin-right: 8px;
+    font-size: 18px;
+    color: var(--ion-color-primary);
+  }
+}
+
+.bold-error {
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.2px;
+}
+
+/* Botón de registro */
+.register-button, .primary-button {
+  --background: var(--ion-color-primary);
+  --background-hover: var(--ion-color-primary-shade);
+  --background-activated: var(--ion-color-primary-shade);
+  --border-radius: 12px;
+  font-weight: 700;
+  margin-top: 20px;
+  height: 54px;
+  --box-shadow: 0 6px 16px rgba(51, 102, 153, 0.35);
+  text-transform: none;
+  font-size: 16px;
+  letter-spacing: 0.5px;
+  animation: slideUp 0.8s ease-out;
+  
+  ion-icon {
+    margin-right: 10px;
+    font-size: 18px;
+  }
+  
+  &:active {
+    --transform: scale(0.98);
+  }
+}
+
+/* Botón flotante de regreso */
+.back-fab {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  z-index: 10;
+  --box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  animation: fadeIn 0.8s ease-out;
+  
+  ion-fab-button {
+    --background: rgba(255, 255, 255, 0.9);
+    --background-activated: rgba(var(--ion-color-primary-rgb), 0.1);
+    --background-hover: rgba(var(--ion-color-primary-rgb), 0.05);
+    --color: var(--ion-color-primary);
+    --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    transition: transform 0.2s;
+    
+    &:hover {
+      transform: translateY(-2px);
+      --box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+    }
+  }
+}
+
+/* Enlace a iniciar sesión */
+.login-link-container {
+  margin-top: 24px;
+  text-align: center;
+  animation: fadeIn 1s ease-out;
+  animation-delay: 0.5s;
+  animation-fill-mode: both;
+  
+  .login-text {
+    margin: 0;
+    font-size: 14px;
+    color: rgba(0, 0, 0, 0.6);
+  }
+  
+  .login-button {
+    margin-top: 6px;
+    display: inline-block;
+    padding: 8px 16px;
+    background-color: rgba(var(--ion-color-primary-rgb), 0.08);
+    color: var(--ion-color-primary);
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    transition: background-color 0.2s, transform 0.2s;
+    
+    &:hover {
+      background-color: rgba(var(--ion-color-primary-rgb), 0.12);
+      transform: translateY(-1px);
+    }
+    
+    &:active {
+      transform: translateY(0);
+    }
+  }
+}
+
+/* Contenedor de depuración */
+.debug-info {
+  margin-top: 15px;
+  padding: 10px;
+  background-color: #f5f5f5;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-family: monospace;
+  font-size: 12px;
+  max-height: 200px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  color: #333;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+  animation: fadeIn 0.6s ease-out;
+}
+
+.debug-info pre {
+  margin: 0;
+  font-family: 'Courier New', Courier, monospace;
+}
+
+.debug-buttons {
+  margin-top: 12px;
+  display: flex;
+  justify-content: center;
+}
+
+.test-connection-button {
+  --background: transparent;
+  --color: var(--ion-color-medium);
+  --border-color: var(--ion-color-light-shade);
+  font-size: 12px;
+  height: 36px;
+  margin: 0 auto;
+  animation: fadeIn 0.6s ease-out;
+  
+  &:hover {
+    --background: rgba(var(--ion-color-primary-rgb), 0.05);
+    --border-color: var(--ion-color-primary);
+    --color: var(--ion-color-primary);
+  }
+}
+
+ion-content {
+  --background: #ffffff;
+}

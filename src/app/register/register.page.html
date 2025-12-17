@@ -1,0 +1,76 @@
+<ion-content class="ion-padding">
+  <div class="auth-container">
+    <div class="logo-container">
+      <ion-icon name="person-add-outline" class="logo-icon" color="primary"></ion-icon>
+      <h1 class="text-primary">Crear Cuenta</h1>
+      <p class="company-name">Sistema de Inventario OPSATEL</p>
+    </div>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onRegister()" class="register-form">
+      <ion-card class="auth-card">
+        <ion-card-content>
+          <h2 class="form-title">Información Personal</h2>
+          
+          <ion-item class="custom-item">
+            <ion-label position="floating">Nombre completo</ion-label>
+            <ion-input formControlName="name" autocomplete="name"></ion-input>
+            <ion-icon name="person-outline" slot="start" color="medium"></ion-icon>
+          </ion-item>
+          <div *ngIf="registerForm.get('name')?.invalid && registerForm.get('name')?.touched" class="error-message">
+            <span *ngIf="registerForm.get('name')?.errors?.['required']">El nombre es obligatorio</span>
+          </div>
+
+          <ion-item class="custom-item">
+            <ion-label position="floating">Correo electrónico</ion-label>
+            <ion-input type="email" formControlName="email" inputmode="email" autocomplete="email"></ion-input>
+            <ion-icon name="mail-outline" slot="start" color="medium"></ion-icon>
+          </ion-item>
+          <div *ngIf="registerForm.get('email')?.invalid && registerForm.get('email')?.touched" class="error-message">
+            <span *ngIf="registerForm.get('email')?.errors?.['required']">El email es obligatorio</span>
+            <span *ngIf="registerForm.get('email')?.errors?.['email']">Ingrese un email válido</span>
+          </div>
+
+          <ion-item class="custom-item">
+            <ion-label position="floating">Contraseña</ion-label>
+            <ion-input type="password" formControlName="password" autocomplete="new-password"></ion-input>
+            <ion-icon name="lock-closed-outline" slot="start" color="medium"></ion-icon>
+          </ion-item>
+          <div *ngIf="registerForm.get('password')?.invalid && registerForm.get('password')?.touched" class="error-message">
+            <span *ngIf="registerForm.get('password')?.errors?.['required']">La contraseña es obligatoria</span>
+            <span *ngIf="registerForm.get('password')?.errors?.['minlength']">La contraseña debe tener al menos 6 caracteres</span>
+          </div>
+
+          <!-- Información sobre el tipo de cuenta -->
+          <div class="role-info">
+            <p><ion-icon name="information-circle-outline"></ion-icon> <strong>Nota:</strong> Todas las cuentas nuevas se crean con acceso de solo lectura. Solo un administrador puede modificar el inventario.</p>
+          </div>
+
+          <ion-button expand="block" type="submit" [disabled]="registerForm.invalid || isLoading" class="register-button">
+            <ion-spinner name="crescent" *ngIf="isLoading"></ion-spinner>
+            <ion-icon name="checkmark-circle-outline" slot="start" *ngIf="!isLoading"></ion-icon>
+            <span *ngIf="!isLoading">Crear Cuenta</span>
+          </ion-button>
+
+          <div *ngIf="errorMsg" class="error-container">
+            <ion-icon name="alert-circle-outline"></ion-icon>
+            <span class="bold-error">{{ errorMsg }}</span>
+          </div>
+        </ion-card-content>
+      </ion-card>
+      
+      <div class="login-link-container">
+        <p class="login-text">¿Ya tienes una cuenta?</p>
+        <a routerLink="/login" class="login-button">
+          <ion-icon name="log-in-outline"></ion-icon> Iniciar sesión
+        </a>
+      </div>
+    </form>
+    
+    <!-- Botón flotante para regresar -->
+    <ion-fab class="back-fab">
+      <ion-fab-button routerLink="/login" size="small">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+      </ion-fab-button>
+    </ion-fab>
+  </div>
+</ion-content>

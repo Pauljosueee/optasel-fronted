@@ -1,0 +1,75 @@
+.required {
+  color: #eb445a;
+  font-weight: bold;
+}
+
+.error-message {
+  color: #eb445a;
+  font-size: 0.8rem;
+  margin-top: 4px;
+  padding-left: 16px;
+}
+
+.helper-text {
+  color: #666;
+  font-size: 0.8rem;
+  margin-top: 4px;
+  padding-left: 16px;
+}
+
+.helper-text small {
+  color: #666;
+}
+
+.helper-info {
+  padding: 8px 16px;
+  background-color: #e3f2fd;
+  border-left: 4px solid #2196f3;
+  margin: 8px 0;
+  border-radius: 4px;
+}
+
+.helper-info small {
+  color: #1976d2;
+  font-weight: 500;
+}
+
+ion-item {
+  margin-bottom: 8px;
+}
+
+ion-button[type="submit"] {
+  margin-top: 16px;
+}
+
+/* Estilo para campos deshabilitados */
+ion-input[disabled] {
+  opacity: 0.6;
+}
+
+ion-input[disabled] input {
+  color: #666 !important;
+  background-color: #f5f5f5 !important;
+}
+
+/* Indicador visual para campos requeridos */
+ion-label span.required {
+  margin-left: 4px;
+}
+
+/* Mejora la apariencia del formulario */
+form {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+/* Espaciado consistente */
+.ion-padding {
+  padding-top: 20px;
+}
+
+/* Estilo para los iconos en los inputs */
+ion-icon[slot="start"] {
+  margin-right: 8px;
+  color: var(--ion-color-medium);
+}

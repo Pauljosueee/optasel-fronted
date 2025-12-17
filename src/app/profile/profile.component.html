@@ -1,0 +1,71 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title class="bold-title">Mi Perfil</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div class="profile-container">
+    <ion-card class="profile-card">
+      <ion-card-content>
+        <div class="avatar-container">
+          <ion-avatar class="user-avatar">
+            <ion-icon name="person-outline" size="large"></ion-icon>
+          </ion-avatar>
+        </div>
+        
+        <h2 class="user-name">{{ userName }}</h2>
+        
+        <ion-item lines="none" class="user-info">
+          <ion-icon name="mail-outline" slot="start" color="primary"></ion-icon>
+          <ion-label class="black-text">{{ userEmail }}</ion-label>
+        </ion-item>
+        
+        <ion-item lines="none" class="user-info">
+          <ion-icon [name]="getRoleIcon()" 
+                  slot="start" 
+                  [color]="getRoleColor()"></ion-icon>
+          <ion-label class="black-text">
+            Rol: <strong>{{ getRoleDisplayName() }}</strong>
+          </ion-label>
+        </ion-item>
+        
+        <!-- Tarjeta de permisos -->
+        <div class="permissions-card">
+          <h4>Permisos de {{ getRoleDisplayName() }}</h4>
+          
+          <div class="permission-item">
+            <ion-icon name="checkmark-circle" 
+                     [color]="hasPermission('view') ? 'success' : 'medium'"></ion-icon>
+            <span>Ver inventario</span>
+          </div>
+          
+          <div class="permission-item">
+            <ion-icon name="checkmark-circle" 
+                     [color]="hasPermission('manage_categories') ? 'success' : 'medium'"></ion-icon>
+            <span>Gestionar categorías</span>
+          </div>
+          
+          <div class="permission-item">
+            <ion-icon name="checkmark-circle" 
+                     [color]="hasPermission('edit_products') ? 'success' : 'medium'"></ion-icon>
+            <span>Editar productos</span>
+          </div>
+          
+          <div class="permission-item">
+            <ion-icon name="checkmark-circle" 
+                     [color]="hasPermission('inventory_movements') ? 'success' : 'medium'"></ion-icon>
+            <span>Registrar movimientos de inventario</span>
+          </div>
+        </div>
+        
+        <div class="button-container">
+          <ion-button expand="block" (click)="logout()" color="danger">
+            <ion-icon name="log-out-outline" slot="start"></ion-icon>
+            Cerrar Sesión
+          </ion-button>
+        </div>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

@@ -1,0 +1,142 @@
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+
+  ion-spinner {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 16px;
+  }
+
+  p {
+    font-size: 1rem;
+    color: var(--ion-color-medium);
+  }
+}
+
+.category-item {
+  --padding-start: 16px;
+  --padding-end: 16px;
+  --padding-top: 12px;
+  --padding-bottom: 12px;
+  margin-bottom: 4px;
+  border-radius: 8px;
+
+  h2 {
+    font-size: 1.1rem;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  p {
+    color: var(--ion-color-medium);
+    font-size: 0.9rem;
+  }
+
+  ion-badge {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    font-weight: normal;
+    padding: 4px 8px;
+  }
+
+  .no-description {
+    font-style: italic;
+    opacity: 0.7;
+  }
+
+  ion-icon {
+    font-size: 24px;
+  }
+}
+
+// Estilos para los botones de acción de categorías
+.action-buttons {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  
+  ion-button {
+    margin: 0;
+    width: 36px;
+    height: 36px;
+    
+    ion-icon {
+      font-size: 18px;
+    }
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 32px 16px;
+
+  ion-icon {
+    font-size: 48px;
+    color: var(--ion-color-medium);
+    margin-bottom: 16px;
+  }
+
+  h3 {
+    font-size: 1.2rem;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+
+  p {
+    color: var(--ion-color-medium);
+    margin-bottom: 24px;
+  }
+
+  ion-button {
+    margin-top: 8px;
+  }
+}
+
+ion-searchbar {
+  --background: var(--ion-background-color);
+  --border-radius: 8px;
+  --box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 16px;
+}
+
+ion-fab {
+  margin-bottom: 16px;
+}
+
+/* Estilos para la alerta de productos */
+:host ::ng-deep .products-alert {
+  --max-width: 90%;
+}
+
+:host ::ng-deep .alert-wrapper {
+  .product-list {
+    max-height: 60vh;
+    overflow-y: auto;
+    padding: 0 10px;
+  }
+  
+  .product-item {
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+    margin-bottom: 8px;
+    
+    strong {
+      display: block;
+      font-size: 16px;
+      margin-bottom: 4px;
+    }
+    
+    div {
+      font-size: 14px;
+      color: var(--ion-color-medium);
+      margin-bottom: 2px;
+    }
+  }
+}

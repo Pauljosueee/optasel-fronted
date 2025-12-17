@@ -1,0 +1,54 @@
+<ion-content class="ion-padding">
+  <div class="auth-container">
+    <div class="logo-container">
+      <ion-icon name="cube-outline" class="logo-icon" color="primary"></ion-icon>
+      <h1 class="text-primary">Sistema de Inventario</h1>
+      <p class="company-name">OPSATEL</p>
+    </div>
+
+    <form [formGroup]="loginForm" (ngSubmit)="onLogin()">
+      <ion-card class="auth-card">
+        <ion-card-content>
+          <h2 class="form-title">Acceso al Sistema</h2>
+          
+          <ion-item class="custom-item">
+            <ion-label position="floating">Correo electrónico</ion-label>
+            <ion-input type="email" formControlName="email" inputmode="email" autocomplete="email"></ion-input>
+            <ion-icon name="mail-outline" slot="start" color="medium"></ion-icon>
+          </ion-item>
+          <div *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched" class="error-message">
+            <span *ngIf="loginForm.get('email')?.errors?.['required']">El email es obligatorio</span>
+            <span *ngIf="loginForm.get('email')?.errors?.['email']">Ingrese un email válido</span>
+          </div>
+
+          <ion-item class="custom-item">
+            <ion-label position="floating">Contraseña</ion-label>
+            <ion-input type="password" formControlName="password" autocomplete="current-password"></ion-input>
+            <ion-icon name="lock-closed-outline" slot="start" color="medium"></ion-icon>
+          </ion-item>
+          <div *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched" class="error-message">
+            <span *ngIf="loginForm.get('password')?.errors?.['required']">La contraseña es obligatoria</span>
+          </div>
+
+          <ion-button expand="block" type="submit" [disabled]="loginForm.invalid || isLoading" class="primary-button">
+            <ion-spinner name="crescent" *ngIf="isLoading"></ion-spinner>
+            <ion-icon name="log-in-outline" slot="start" *ngIf="!isLoading"></ion-icon>
+            <span *ngIf="!isLoading">Iniciar Sesión</span>
+          </ion-button>
+          
+          <div *ngIf="errorMsg" class="error-container">
+            <ion-icon name="alert-circle-outline"></ion-icon>
+            <span class="bold-error">{{ errorMsg }}</span>
+          </div>
+        </ion-card-content>
+      </ion-card>
+      
+      <div class="register-link-container">
+        <p class="register-text">¿No tienes una cuenta?</p>
+        <a routerLink="/register" class="register-button">
+          <ion-icon name="person-add-outline"></ion-icon> Crear cuenta nueva
+        </a>
+      </div>
+    </form>
+  </div>
+</ion-content>

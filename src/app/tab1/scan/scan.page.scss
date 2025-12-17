@@ -1,0 +1,259 @@
+/* Movement Registration Styles */
+.movement-section {
+  margin-top: 24px;
+  padding: 20px;
+  background: rgba(var(--ion-color-light-rgb), 0.3);
+  border-radius: 12px;
+  border: 1px solid rgba(var(--ion-color-medium-rgb), 0.3);
+  
+  h3 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: var(--ion-color-dark);
+    font-weight: 600;
+  }
+}
+
+.movement-type-segment {
+  margin-bottom: 20px;
+  
+  ion-segment-button {
+    --color-checked: var(--ion-color-primary-contrast);
+    --background-checked: var(--ion-color-primary);
+    
+    ion-icon {
+      margin-bottom: 4px;
+    }
+  }
+}
+
+.quantity-item,
+.reason-item,
+.notes-item {
+  margin-bottom: 16px;
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  
+  ion-label {
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  
+  ion-input,
+  ion-select,
+  ion-textarea {
+    --padding-start: 12px;
+    --padding-end: 12px;
+    --background: var(--ion-color-light);
+    border: 1px solid rgba(var(--ion-color-medium-rgb), 0.4);
+    border-radius: 8px;
+  }
+}
+
+.register-movement-btn {
+  margin-top: 20px;
+  --border-radius: 8px;
+  font-weight: 600;
+}
+
+.movement-success {
+  text-align: center;
+  padding: 20px;
+  background: rgba(var(--ion-color-success-rgb), 0.1);
+  border-radius: 12px;
+  border: 1px solid rgba(var(--ion-color-success-rgb), 0.3);
+  margin-top: 20px;
+  
+  ion-icon {
+    margin-bottom: 12px;
+  }
+  
+  h3 {
+    color: var(--ion-color-success);
+    margin-bottom: 12px;
+  }
+  
+  p {
+    margin-bottom: 8px;
+    
+    &:last-child {
+      font-weight: 600;
+      color: var(--ion-color-success);
+    }
+  }
+}
+
+.action-buttons {
+  margin-top: 20px;
+  width: 100%;
+  
+  ion-button {
+    margin-bottom: 8px;
+    --border-radius: 8px;
+  }
+}
+
+.scan-icon {
+  font-size: 64px;
+  margin-bottom: 16px;
+  color: var(--ion-color-primary);
+  
+  &.scanner-ready {
+    color: var(--ion-color-success);
+    animation: pulse 2s infinite;
+  }
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.1); opacity: 0.8; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* Hidden HID Scanner Input */
+.hid-scanner-input {
+  position: absolute;
+  top: -9999px;
+  left: -9999px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Scanner Mode Segment */
+ion-segment {
+  margin-bottom: 20px;
+}
+
+/* Scanner Status Indicators */
+.scanner-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px 0;
+  padding: 12px;
+  border-radius: 8px;
+  
+  &.ready {
+    background-color: rgba(var(--ion-color-success-rgb), 0.1);
+    color: var(--ion-color-success);
+    border: 1px solid rgba(var(--ion-color-success-rgb), 0.3);
+  }
+  
+  &.waiting {
+    background-color: rgba(var(--ion-color-warning-rgb), 0.1);
+    color: var(--ion-color-warning);
+    border: 1px solid rgba(var(--ion-color-warning-rgb), 0.3);
+  }
+}
+
+.scanner-instructions {
+  margin-top: 20px;
+  text-align: left;
+  background: rgba(var(--ion-color-light-rgb), 0.5);
+  padding: 16px;
+  border-radius: 8px;
+  
+  p {
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+  
+  ul {
+    margin: 0;
+    padding-left: 20px;
+    
+    li {
+      margin-bottom: 8px;
+      line-height: 1.4;
+    }
+  }
+}
+
+.scanning-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 70vh;
+}
+
+.scan-box {
+  border: 2px solid var(--ion-color-primary);
+  width: 80%;
+  height: 50%;
+  max-width: 300px;
+  max-height: 300px;
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.scan-line {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: var(--ion-color-primary);
+  animation: scan 2s infinite linear;
+}
+
+@keyframes scan {
+  0% { top: 0; }
+  50% { top: 100%; }
+  100% { top: 0; }
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 50vh;
+}
+
+.product-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.action-buttons {
+  margin-top: 20px;
+  width: 100%;
+}
+
+.error-container {
+  padding: 20px 0;
+}
+
+ion-item {
+  --padding-start: 0;
+  width: 100%;
+}
+
+ion-card {
+  margin: 16px 0;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Estilos para cuando el escáner está activo */
+:host-context(body.scanner-active) ion-content,
+:host-context(body.scanner-active) ion-header,
+:host-context(body.scanner-active) ion-toolbar {
+  --background: transparent;
+  --ion-background-color: transparent;
+  background: transparent;
+}
+
+:host-context(body.scanner-active) ion-content * {
+  visibility: hidden;
+}
+
+:host-context(body.scanner-active) .scanning-container,
+:host-context(body.scanner-active) .scanning-container * {
+  visibility: visible;
+}

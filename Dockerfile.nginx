@@ -1,0 +1,12 @@
+FROM nginx:alpine
+
+# Elimina la config por defecto
+RUN rm /etc/nginx/conf.d/default.conf
+
+# Copia tu configuración
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+
+# Copia el build del frontend
+COPY www /usr/share/nginx/html
+
+EXPOSE 80

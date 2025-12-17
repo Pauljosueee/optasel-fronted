@@ -1,17 +1,118 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
+  <ion-toolbar color="primary">
     <ion-title>
-      Tab 1
+      Inventario
     </ion-title>
+    <ion-buttons slot="end">
+      <ion-button *adminOnly routerLink="/admin/users">
+        <ion-icon slot="icon-only" name="people-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="refreshInventory()">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content [fullscreen]="true" class="ion-padding">
   <ion-header collapse="condense">
     <ion-toolbar>
-      <ion-title size="large">Tab 1</ion-title>
+      <ion-title size="large">Inventario</ion-title>
     </ion-toolbar>
   </ion-header>
 
-  <app-explore-container name="Tab 1 page"></app-explore-container>
+  <!-- Banner de roles -->
+  <div class="role-banner">
+    <ion-chip [color]="userRole === 'admin' ? 'danger' : 'primary'" outline>
+      <ion-icon [name]="userRole === 'admin' ? 'shield-checkmark-outline' : 'person-outline'"></ion-icon>
+      <ion-label>{{ userRole === 'admin' ? 'Administrador' : 'Usuario (Solo lectura)' }}</ion-label>
+    </ion-chip>
+    <p class="role-info">
+      <ion-icon name="information-circle-outline"></ion-icon>
+      {{ userRole === 'admin' ? 'Tiene permisos para editar y gestionar todo el inventario' : 'Tiene permisos de solo lectura en el inventario' }}
+    </p>
+  </div>
+
+  <!-- Controles de filtro/búsqueda - visibles para todos -->
+  <ion-card>
+    <ion-card-content>
+      <ion-item>
+        <ion-input 
+          placeholder="Buscar producto..." 
+          [(ngModel)]="searchText" 
+          (ionInput)="applyFilters()"
+          clearInput
+        ></ion-input>
+        <ion-button slot="end" (click)="applyFilters()">
+          <ion-icon name="search-outline"></ion-icon>
+        </ion-button>
+      </ion-item>
+      
+      <ion-item>
+        <ion-label>Categoría</ion-label>
+        <ion-select [(ngModel)]="selectedCategory" (ionChange)="applyFilters()" interface="popover">
+          <ion-select-option value="">Todas</ion-select-option>
+          <ion-select-option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</ion-select-option>
+        </ion-select>
+        <ion-button slot="end" (click)="clearFilters()" fill="clear" color="medium">
+          Limpiar
+        </ion-button>
+      </ion-item>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Listado de productos en el inventario -->
+  <div *ngIf="loading" class="loading-container">
+    <ion-spinner name="circular"></ion-spinner>
+    <p>Cargando inventario...</p>
+  </div>
+
+  <ion-list *ngIf="!loading && products.length > 0">
+    <ion-item *ngFor="let product of products" class="product-item">
+      <ion-label>
+        <h2>{{ product.name }}</h2>
+        <p>{{ product.description }}</p>
+        <div class="product-details">
+          <ion-badge color="tertiary">{{ product.categoryName || 'Sin categoría' }}</ion-badge>
+          <ion-badge color="success">Stock: {{ product.stock || 0 }}</ion-badge>
+          <ion-badge color="warning">$ {{ product.price | number:'1.2-2' }}</ion-badge>
+        </div>
+      </ion-label>
+      <!-- Botones de acción - solo para administradores -->
+      <div slot="end" class="action-buttons" *adminOnly>
+        <ion-button fill="clear" color="primary" (click)="editProduct(product)">
+          <ion-icon name="create-outline"></ion-icon>
+        </ion-button>
+        <ion-button fill="clear" color="danger" (click)="openRemoveProductModal(product)">
+          <ion-icon name="trash-outline"></ion-icon>
+        </ion-button>
+      </div>
+      <!-- Botón de ver detalle - para todos -->
+      <ion-button slot="end" fill="clear" color="medium" (click)="viewProductDetails(product)">
+        <ion-icon name="eye-outline"></ion-icon>
+      </ion-button>
+    </ion-item>
+  </ion-list>
+
+  <!-- Mensaje de sin resultados -->
+  <ion-card *ngIf="!loading && products.length === 0">
+    <ion-card-content class="empty-state">
+      <ion-icon name="alert-circle-outline" size="large"></ion-icon>
+      <h3>No hay productos en el inventario</h3>
+      <p>{{ searchText || selectedCategory ? 'No se encontraron productos con los filtros aplicados' : 'Aún no hay productos registrados en el sistema' }}</p>
+      <ion-button *ngIf="searchText || selectedCategory" expand="block" (click)="clearFilters()">
+        Limpiar filtros
+      </ion-button>
+      <ion-button *adminOnly expand="block" color="primary" routerLink="/tabs/tab2">
+        Ir a gestión de productos
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Botón de administración (solo para admins) -->
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed" *adminOnly>
+    <ion-fab-button color="danger" routerLink="/admin/users">
+      <ion-icon name="people"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
 </ion-content>

@@ -1,0 +1,110 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>Administración de Usuarios</ion-title>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/tab1"></ion-back-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="ion-padding">
+    <ng-container *ngIf="loading">
+      <ion-skeleton-text [animated]="true" style="width: 100%; height: 50px;"></ion-skeleton-text>
+      <ion-skeleton-text [animated]="true" style="width: 100%; height: 50px;"></ion-skeleton-text>
+      <ion-skeleton-text [animated]="true" style="width: 100%; height: 50px;"></ion-skeleton-text>
+    </ng-container>
+
+    <ng-container *ngIf="error">
+      <ion-card color="danger">
+        <ion-card-header>
+          <ion-card-title>Error</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          {{ error }}
+        </ion-card-content>
+      </ion-card>
+      <ion-button expand="block" (click)="loadUsers()">
+        <ion-icon name="refresh" slot="start"></ion-icon>
+        Reintentar
+      </ion-button>
+    </ng-container>
+
+    <ion-refresher slot="fixed" (ionRefresh)="loadUsers()">
+      <ion-refresher-content></ion-refresher-content>
+    </ion-refresher>
+
+    <ion-list *ngIf="!loading && !error && users.length > 0">
+      <ion-item *ngFor="let user of users" [detail]="false">
+        <ion-avatar slot="start">
+          <div class="avatar-placeholder">
+            {{ user.name?.charAt(0).toUpperCase() || 'U' }}
+          </div>
+        </ion-avatar>
+        <ion-label (click)="viewUserDetails(user)">
+          <h2>{{ user.name }}</h2>
+          <p>{{ user.email }}</p>
+          <ion-badge color="{{ isAdmin(user.role) ? 'primary' : 'tertiary' }}" class="role-badge">
+            <ion-icon name="{{ isAdmin(user.role) ? 'shield' : 'person' }}"></ion-icon>
+            {{ user.role === 'admin' ? 'Administrador' : 'Usuario' }}
+          </ion-badge>
+          <ion-badge *ngIf="isCurrentUser(user.id)" color="success" class="ml-5">
+            Tú
+          </ion-badge>
+        </ion-label>
+        
+        <!-- Botones de acción visibles -->
+        <div slot="end" class="action-buttons">
+          <ion-button fill="clear" size="small" color="medium" (click)="viewUserDetails(user)">
+            <ion-icon name="eye-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+          <ion-button 
+            fill="clear" 
+            size="small" 
+            color="danger" 
+            [disabled]="isCurrentUser(user.id)" 
+            (click)="confirmDelete(user)">
+            <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </div>
+      </ion-item>
+    </ion-list>
+
+    <ion-card *ngIf="!loading && !error && users.length === 0">
+      <ion-card-header>
+        <ion-card-title>No hay usuarios</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        No se encontraron usuarios en el sistema.
+      </ion-card-content>
+    </ion-card>
+
+    <div class="help-text ion-padding" *ngIf="!loading && !error">
+      <p><ion-icon name="information-circle-outline"></ion-icon> <strong>Ayuda:</strong></p>
+      <ul>
+        <li>Toca el nombre de un usuario para ver más detalles</li>
+        <li>Usa los botones <ion-icon name="eye-outline"></ion-icon> para ver detalles y <ion-icon name="trash-outline"></ion-icon> para eliminar</li>
+      </ul>
+    </div>
+    
+    <!-- Botones para agregar usuarios -->
+    <div class="add-buttons-container ion-padding">
+      <ion-button expand="block" color="tertiary" (click)="showAddUserModal('usuario')">
+        <ion-icon name="person-add-outline" slot="start"></ion-icon>
+        Agregar Usuario
+      </ion-button>
+      
+      <ion-button expand="block" color="primary" (click)="showAddUserModal('admin')">
+        <ion-icon name="shield-outline" slot="start"></ion-icon>
+        Agregar Administrador
+      </ion-button>
+    </div>
+  </div>
+  
+  <!-- Botón flotante para agregar usuario rápido -->
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button (click)="showAddUserModal('usuario')">
+      <ion-icon name="person-add-outline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

@@ -1,17 +1,88 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
+  <ion-toolbar color="primary">
     <ion-title>
-      Tab 2
+      Categorías
     </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="showAddCategoryModal()">
+        <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+      </ion-button>
+      <ion-button (click)="loadCategories()">
+        <ion-icon slot="icon-only" name="refresh-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
   </ion-toolbar>
 </ion-header>
 
-<ion-content [fullscreen]="true">
+<ion-content [fullscreen]="true" class="ion-padding">
   <ion-header collapse="condense">
     <ion-toolbar>
-      <ion-title size="large">Tab 2</ion-title>
+      <ion-title size="large">Categorías</ion-title>
     </ion-toolbar>
   </ion-header>
 
-  <app-explore-container name="Tab 2 page"></app-explore-container>
+  <!-- Buscador de categorías -->
+  <ion-searchbar 
+    placeholder="Buscar categoría..." 
+    [(ngModel)]="searchText" 
+    (ionInput)="filterCategories()"
+    animated
+    debounce="0"
+    showCancelButton="focus"
+    inputmode="text"
+    clearIcon="close-circle">
+  </ion-searchbar>
+
+  <!-- Listado de categorías -->
+  <div *ngIf="loading" class="loading-container">
+    <ion-spinner name="circular"></ion-spinner>
+    <p>Cargando categorías...</p>
+  </div>
+
+  <ion-list *ngIf="!loading && filteredCategories.length > 0">
+    <ion-item *ngFor="let category of filteredCategories">
+      <ion-icon name="folder-outline" slot="start" color="primary"></ion-icon>
+      <ion-label (click)="viewCategoryProducts(category)">
+        <h2>{{ category.name }}</h2>
+        <p *ngIf="category.description">{{ category.description }}</p>
+        <p *ngIf="!category.description" class="no-description">Sin descripción</p>
+        <ion-badge color="medium">{{ category.productCount || 0 }} productos en total</ion-badge>
+      </ion-label>
+      
+      <!-- Botones de acción visibles -->
+      <div slot="end" class="action-buttons">
+        <ion-button fill="clear" size="small" color="medium" (click)="viewCategoryProducts(category)">
+          <ion-icon name="eye-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+        <ion-button fill="clear" size="small" color="primary" (click)="editCategory(category)">
+          <ion-icon name="create-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+        <ion-button fill="clear" size="small" color="danger" (click)="confirmDeleteCategory(category)">
+          <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+        </ion-button>
+      </div>
+    </ion-item>
+  </ion-list>
+
+  <!-- Mensaje de sin resultados -->
+  <ion-card *ngIf="!loading && filteredCategories.length === 0">
+    <ion-card-content class="empty-state">
+      <ion-icon name="folder-open-outline" size="large"></ion-icon>
+      <h3>No hay categorías</h3>
+      <p>{{ searchText ? 'No se encontraron categorías con el texto ingresado' : 'Aún no hay categorías registradas en el sistema' }}</p>
+      <ion-button *ngIf="searchText" expand="block" (click)="clearSearch()">
+        Limpiar búsqueda
+      </ion-button>
+      <ion-button expand="block" color="primary" (click)="showAddCategoryModal()">
+        Crear nueva categoría
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Botón flotante para agregar categoría -->
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button (click)="showAddCategoryModal()">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
 </ion-content>
